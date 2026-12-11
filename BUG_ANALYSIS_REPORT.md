@@ -1,11 +1,12 @@
 # Enemies of Night City (Patch 2.5) — Bug Analysis & Compatibility Report
 
 **Target Repository:** `https://github.com/ryanyamaguchi/Enemies-of-night-city-patch-2.5`  
-**Mod Package:** `Enemies_of_Night_City_Patch_2.5_Fixed` (Patch 2.5.1)  
+**Mod Package:** `Enemies_of_Night_City_Patch_2.5_Fixed` (Patch 2.51 / v2.5.2)  
 **Target Dependencies Verified (ignoring `.ini` files):**
-- Cyber Engine Tweaks `1.38.0` (LuaJIT 2.1.0 / Lua 5.1)
+- Cyberpunk 2077 Patch `2.51` (`3.0.88.65183`)
+- Cyber Engine Tweaks `1.39.0` (LuaJIT 2.1.0 / Lua 5.1)
 - Native Settings UI `1.97` (`minCETVersion = 1.25`)
-- Redscript `0.5.32` (`scc.exe` / `scc_lib.dll`)
+- Redscript `0.5.32`+ / `1.0.5` (`scc.exe` / `scc_lib.dll`)
 
 ---
 
@@ -234,3 +235,18 @@ All static checks were executed in an isolated temporary directory (and cleaned 
 4. **Archive Packaging & Live Game Read-Only Check:**
    - Rebuilt `Enemies_of_Night_City_Patch_2.5_Fixed.zip` at repository root containing `archive/`, `bin/`, `r6/` directly, verified `17 / 17` SHA256 byte-for-byte parity against `Enemies_of_Night_City_Patch_2.5_Fixed/`.
    - Confirmed the live `Cyberpunk 2077` installation directory remained 100% unmodified.
+
+---
+
+## Patch 2.51 & CET 1.39.0 Compatibility Verification (v2.5.2)
+
+1. **CET `1.39.0` (`cet_1_39_0.zip`) & Live Boot Check:**
+   - Audited CET `1.39.0` changelog and `json.lua`: ENC uses no SQLite `load_extension`/`ATTACH` and no `Override()` hooks; `json.lua` (`10,026 B`) behavior is unchanged.
+   - Live `cyber_engine_tweaks.log` confirms `CET version v1.39.0` initializes `Enemies of NC` (`Enemies of Night City loaded`) and `NativeSettings lib v.1.97` with zero errors.
+2. **Patch 2.51 (`3.0.88.65183`) TweakDB Audit (4,721 vanilla-namespace record references):**
+   - Audited all 4,721 vanilla-namespace TweakDB record references across all 11 ENC Lua files against Patch 2.51 `tweakdb_ep1.bin` (`213,731` records).
+   - Found and fixed **2 latent bugs** in `Modules\Base.lua`:
+     - **`AutoreloaderSelectorList` loop (`Base.lua:1175-1203`):** `elseif weapon == "Rifle" / "Shotgun" / "Sniper"` checked undefined `weapon` (`nil`) instead of loop variable `v`, routing Rifle, Shotgun, and Sniper archetypes to the SMG branch; also removed the redundant pre-branch line writing invalid `GenericArchetype.CoverReloadRifle` / `CoverReloadSniper`.
+     - **Invalid `palica_wa_inline5` reference (`Base.lua:4031, 4044`):** Fixed `"Character.generic_shotgun_fshotgun2_palica_wa_inline5"` (not present in `tweakdb_ep1.bin`) to `"Character.generic_shotgun_fshotgun2_palica_ma_inline5"` for `generic_shotgun_fshotgun2_palica_ma_inline4` and `prevention_bountyhunter_shotgun_mb_inline8`.
+3. **Patch 2.51 Isolated Redscript Compile:**
+   - Compiled `r6\scripts\ENC\BreakHold.reds` and `r6\scripts\ENC\ShockImmunityScanner.reds` against Patch 2.51 `final.redscripts.bk` (`scc.exe -W`): **`ExitCode = 0`**, **0 errors**, **0 warnings**.

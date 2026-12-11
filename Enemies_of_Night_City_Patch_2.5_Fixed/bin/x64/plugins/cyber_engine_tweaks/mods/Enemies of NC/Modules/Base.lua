@@ -1174,23 +1174,22 @@ if EnableMod then
 	--lmg hmg hybrid has no cover
 	AutoreloaderSelectorList = {"Handgun", "Rifle", "Shotgun", "Sniper", "SubmachineGun"}
 	for i,v in ipairs(AutoreloaderSelectorList) do
-		TweakDB:SetFlat("Corpo_"..v..".CoverReloadSelector"..".actions", {"AutoreloaderAction", "GenericArchetype.CoverReload"..v})
 		if v == "Handgun" then
 			TweakDB:SetFlat("Corpo_"..v..".CoverReloadSelector"..".actions", {"AutoreloaderAction", "GenericArchetype.CoverReload"..v, "GenericArchetype.CoverReloadRevolver"})
 			TweakDB:SetFlat("Corpo_"..v..".ReloadSelector"..".actions", {"AutoreloaderAction", "ItemHandling.InstantReloadSprint", "GenericArchetype.Reload"..v, "GenericArchetype.ReloadRevolver"})
 			TweakDB:SetFlat("Gang_"..v..".CoverReloadSelector"..".actions", {"AutoreloaderAction", "GenericArchetype.CoverReload"..v, "GenericArchetype.CoverReloadRevolver"})
 			TweakDB:SetFlat("Gang_"..v..".ReloadSelector"..".actions", {"AutoreloaderAction", "ItemHandling.InstantReloadSprint", "GenericArchetype.Reload"..v, "GenericArchetype.ReloadRevolver"})
-		elseif weapon == "Rifle" then
+		elseif v == "Rifle" then
 			TweakDB:SetFlat("Corpo_"..v..".CoverReloadSelector"..".actions", {"AutoreloaderAction", "GenericArchetype.CoverReloadAssaultRifle"})
 			TweakDB:SetFlat("Corpo_"..v..".ReloadSelector"..".actions", {"AutoreloaderAction", "ItemHandling.InstantReloadSprint", "GenericArchetype.ReloadAssaultRifle"})
 			TweakDB:SetFlat("Gang_"..v..".CoverReloadSelector"..".actions", {"AutoreloaderAction", "GenericArchetype.CoverReloadAssaultRifle"})
 			TweakDB:SetFlat("Gang_"..v..".ReloadSelector"..".actions", {"AutoreloaderAction", "ItemHandling.InstantReloadSprint", "GenericArchetype.ReloadAssaultRifle"})
-		elseif weapon == "Shotgun" then
+		elseif v == "Shotgun" then
 			TweakDB:SetFlat("Corpo_"..v..".CoverReloadSelector"..".actions", {"AutoreloaderAction", "GenericArchetype.CoverReload"..v, "GenericArchetype.CoverReloadShotgunDual"})
 			TweakDB:SetFlat("Corpo_"..v..".ReloadSelector"..".actions", {"AutoreloaderAction", "ItemHandling.InstantReloadSprint", "GenericArchetype.Reload"..v, "GenericArchetype.ReloadShotgunDual"})
 			TweakDB:SetFlat("Gang_"..v..".CoverReloadSelector"..".actions", {"AutoreloaderAction", "GenericArchetype.CoverReload"..v, "GenericArchetype.CoverReloadShotgunDual"})
 			TweakDB:SetFlat("Gang_"..v..".ReloadSelector"..".actions", {"AutoreloaderAction", "ItemHandling.InstantReloadSprint", "GenericArchetype.Reload"..v, "GenericArchetype.ReloadShotgunDual"})
-		elseif weapon == "Sniper" then
+		elseif v == "Sniper" then
 			TweakDB:SetFlat("Corpo_"..v..".CoverReloadSelector"..".actions", {"AutoreloaderAction", "GenericArchetype.CoverReloadPrecisionRifle", "GenericArchetype.CoverReloadSniperRifle"})
 			TweakDB:SetFlat("Corpo_"..v..".ReloadSelector"..".actions", {"AutoreloaderAction", "ItemHandling.InstantReloadSprint", "GenericArchetype.ReloadPrecisionRifle", "GenericArchetype.ReloadSniperRifle"})
 			TweakDB:SetFlat("Gang_"..v..".CoverReloadSelector"..".actions", {"AutoreloaderAction", "GenericArchetype.CoverReloadPrecisionRifle", "GenericArchetype.CoverReloadSniperRifle"})
@@ -4030,7 +4029,7 @@ if EnableMod then
 	setArchetypeData("Character.generic_netrunner_netrunner_chao_ma_rare_inline4", {"SandyAbilityGrp", "T3NetrunnerIconOnlyAbilityGrp", "ICEAbilityGrp", "HitReactionLightAbilityGrp", "SubdermalLightAbilityGrp"}, {}, {"MercResStatModifierGrp"}, "Character.generic_netrunner_netrunner_chao_ma_rare_inline5", false)
 	setArchetypeData("Character.generic_netrunner_netrunner_chao_wa_rare_inline4", {"SandyAbilityGrp", "T3NetrunnerIconOnlyAbilityGrp", "ICEAbilityGrp", "HitReactionLightAbilityGrp", "SubdermalLightAbilityGrp"}, {}, {"MercResStatModifierGrp"}, "Character.generic_netrunner_netrunner_chao_wa_rare_inline5", false)
 
-	setArchetypeData("Character.generic_shotgun_fshotgun2_palica_ma_inline4", {"Sandy2AbilityGrp", "T3FastShotAbilityGrp", "HitReactionNormalAbilityGrp", "SubdermalNormalAbilityGrp", "TacticalAbilityGrp"}, {}, {"MercResStatModifierGrp"}, "Character.generic_shotgun_fshotgun2_palica_wa_inline5", false)
+	setArchetypeData("Character.generic_shotgun_fshotgun2_palica_ma_inline4", {"Sandy2AbilityGrp", "T3FastShotAbilityGrp", "HitReactionNormalAbilityGrp", "SubdermalNormalAbilityGrp", "TacticalAbilityGrp"}, {}, {"MercResStatModifierGrp"}, "Character.generic_shotgun_fshotgun2_palica_ma_inline5", false)
 	setArchetypeData("Character.generic_shotgun_shotgun3_carnage_mb_elite_inline4", {"Sandy2AbilityGrp", "T3FastShotAbilityGrp", "HitReactionMediumAbilityGrp", "SubdermalMedAbilityGrp", "TacticalAbilityGrp"}, {}, {"MercResStatModifierGrp"}, "Character.generic_shotgun_shotgun3_carnage_mb_elite_inline5", false)
 
 	setArchetypeData("Character.generic_sniper_sniper2_grad_ma_rare_inline4", {"Sandy1AbilityGrp", "T3FastSniperAbilityGrp", "HitReactionNormalAbilityGrp", "SubdermalNormalAbilityGrp", "TacticalAbilityGrp"}, {}, {"MercResStatModifierGrp"}, "Character.generic_sniper_sniper2_grad_ma_rare_inline5", false)
@@ -4043,7 +4042,7 @@ if EnableMod then
 
 	setArchetypeData("Character.prevention_bountyhunter_rifle_wa_inline4", {"Sandy1AbilityGrp", "T3FastRangedAbilityGrp", "HitReactionNormalAbilityGrp", "SubdermalNormalAbilityGrp", "TacticalAbilityGrp"}, {}, {"MercResStatModifierGrp"}, "Character.afterlife_rare_franged2_ajax_wa_rare_inline5", false)
 
-	setArchetypeData("Character.prevention_bountyhunter_shotgun_mb_inline8", {"Sandy2AbilityGrp", "T3FastShotAbilityGrp", "HitReactionNormalAbilityGrp", "SubdermalNormalAbilityGrp", "TacticalAbilityGrp"}, {}, {"MercResStatModifierGrp"}, "Character.generic_shotgun_fshotgun2_palica_wa_inline5", false)
+	setArchetypeData("Character.prevention_bountyhunter_shotgun_mb_inline8", {"Sandy2AbilityGrp", "T3FastShotAbilityGrp", "HitReactionNormalAbilityGrp", "SubdermalNormalAbilityGrp", "TacticalAbilityGrp"}, {}, {"MercResStatModifierGrp"}, "Character.generic_shotgun_fshotgun2_palica_ma_inline5", false)
 
 	setArchetypeData("Character.prevention_bountyhunter_smg_ma_inline4", {"SandyAbilityGrp", "T2FastRangedAbilityGrp", "HitReactionLightAbilityGrp", "SubdermalLightAbilityGrp", "TacticalAbilityGrp"}, {}, {"MercResStatModifierGrp"}, "Character.afterlife_rare_franged2_saratoga_ma_rare_inline5", false)
 
