@@ -1,7 +1,7 @@
 # Enemies of Night City (Patch 2.5) — Bug Analysis & Compatibility Report
 
 **Target Repository:** `https://github.com/ryanyamaguchi/Enemies-of-night-city-patch-2.5`  
-**Mod Package:** `Enemies_of_Night_City_Patch_2.5_Fixed` (Patch 2.51 / v2.5.5)  
+**Mod Package:** `Enemies_of_Night_City_Patch_2.5_Fixed` (Patch 2.51 / v2.5.6)  
 **Target Dependencies Verified (ignoring `.ini` files):**
 - Cyberpunk 2077 Patch `2.51` (`3.0.88.65183`)
 - Cyber Engine Tweaks `1.39.2` (LuaJIT 2.1.0 / Lua 5.1)
@@ -289,3 +289,34 @@ Verified all 6 fixes in PR `#2` (`a8f68ff`, merged as `664908b`) against Patch 2
 4. **`Base.lua:3375-3377, 3742` (3 Dogtown Scavengers + Militech grenadier):** Moved `"BleedImmuneAbilityGrp"` from `statModifierGroups` to `abilityGroups` on `ArchetypeData` records (`c39c5372`).
 5. **`EnemyVariety.lua:3040` (`OARobotMelee` `type`):** Changed `"ArchetypeData.AndroidMeleeT2"` (`c39c5372`) to `"ArchetypeType.AndroidMeleeT2"` (`c6268174`).
 6. **`EnemyVariety.lua:2805-2806, 2879-2880` (`we_ep1_05_fight_drone` & `we_ep1_17_miniboss`):** Moved `VDBResStatModifierGrp` / `VDBHackResStatModifierGrp` and `ScavResStatModifierGrp` / `ScavHackResStatModifierGrp` from `.statModifiers` to `.statModifierGroups` (`2e19bd05`).
+
+---
+
+## Patch 2.51 / v2.5.6 — Duplicate Scanner Attributes & Cyberware Disabling Restrictions
+
+### 1. Duplicated Attributes in Enemy Scanner (All Factions)
+- **Observed Symptom:** Scanning NPCs across factions (including Tyger Claws and NCPD) displayed exact 2x duplicates for abilities such as `SANDEVISTAN MK.1`, `KERENZIKOV`, `LIGHT SUBDERMAL ARMOR`, `SUBDERMAL ARMOR`, `SHOCK WEAPONS`, and `SMOKE GRENADE`, while `T2Ranged`/`T3FastRanged` abilities (`CHARGE JUMP`, `COMBAT STIM`, `EMP GRENADES`, `FLASHBANGS`) appeared once.
+- **Root Causes:**
+  1. **`Modules/Base.lua` (`addToList`):** `if v == addition then return end` always evaluated to `false` when CET returned `TweakDBID`/`CName` userdata entries from `TweakDB:GetFlat(list)` against a Lua string `addition`. On CET mod reload (or any repeated call), every single-ability group populated via `addToList` appended duplicate entries.
+  2. **`r6/scripts/ENC/ShockImmunityScanner.reds` (`NPCPuppet.CompileScannerChunks`):** Scanner ability lists were not deduplicated across archetype ability groups and character-level ability lists.
+- **Fixes Applied:**
+  - Replaced `addToList` with a userdata/string-safe `sameFlatEntry` comparator and in-place deduplication prior to appending.
+  - Converted custom single-ability group definitions (`ElectrocuteImmune`, `BurnImmune`, `PoisonImmune`, `BleedImmune`, `createAbilityGrp`, detection/passive/offensive/defensive/buff/movement groups, `Sandy*`, `Kerez`, `Berserk`, and `BleedAbilityGrp`/`BleedAbilityPackage.effectors`) to idempotent `TweakDB:SetFlat(..., {...})`.
+  - Updated `NPCPuppet.CompileScannerChunks` in `ShockImmunityScanner.reds` to always deduplicate `ScannerAbilities` by `TweakDBID` and `Loc_key_name` (`CName`), while preserving dynamic/static Shock Immunity injection.
+
+### 2. Cyberware Disabling Applied by Regular Elite Enemies + Duration/Cooldown Bounds
+- **Observed Symptom:** Regular elite enemies could disable player cyberware and perks during combat across factions.
+- **Root Causes:**
+  1. Elemental weapon procs (`BurnApplicationEffect`, `ShockApplicationEffect`, `PoisonApplicationEffect`, `BleedApplicationEffect`) and non-CyberwareMalfunction netrunner quickhacks (`BurnQuickhackEffect`, `OverloadQuickhackEffect`, `MeltQuickhackEffect`, `ContagionQuickhackEffect`) attached `GLP.DeactivateCyberware*`, `GLP.DeactivateDangerousCyberware*`, `GLP.DeactivateCyberdeck`, `GLP.DeactivateDangerousPerks`, and `DisableStat*` modifiers.
+  2. `QuickhackCyberwareMalf` had a `20s` duration (`> 15s`), `40s` cooldown (`< 45s`), was granted to regular/elite netrunner groups (`T2Netrunner`, `T2NetrunnerIconOnly`, `T3Netrunner`, `T3FastNetrunner`), and lacked a Boss/MaxTac rarity condition. `SmasherNewCyberwareMalfQuickhackAction` inherited `cooldowns = {}`.
+  3. Boss cyberware-disabling effects (`OdaCyberwareDeactivateEffect`, `SasquatchCyberwareDeactivateEffect`, `SmasherCounterhackQuickhackEffect`) lacked a shared runtime 45-second cooldown and bounded 7–15s duration enforcement.
+- **Fixes Applied:**
+  - Stripped all `GLP.Deactivate*` packages and `DisableStat*` cyberware-disable modifiers from the 4 elemental application effects and 4 non-CyberwareMalfunction quickhacks.
+  - Removed `Ability.CanCyberwareMalfunctionQuickHack` from `T2Netrunner`, `T2NetrunnerIconOnly`, `T3Netrunner`, and `T3FastNetrunner` (retaining it on `T3NetrunnerIconOnly` for Boss/MaxTac netrunners).
+  - Set `CyberwareMalfQuickhackEffect` duration to `12s`, kept base packages (`CyberwareMalfQuickhackEffectpackage`, `OdaCyberwareDeactivateEffectpackage`, `SasquatchCyberwareDeactivateEffectpackage`) in `.packages`, changed `QuickhackCyberwareMalf` cooldown to `45s`, added `BossOrMaxTacOR` condition to `QuickhackCyberwareMalfAction` / `QuickhackCyberwareMalfCoverAction`, and assigned `QuickhackCyberwareMalfActionCooldown` to `SmasherNewCyberwareMalfQuickhackAction`.
+  - Added `r6/scripts/ENC/CyberwareDisableControl.reds` to restrict cyberware-disabling status effects at runtime to Boss and MaxTac sources (never matching `MaxTac_NotPrevention` elites), enforce a **45-second cooldown**, and randomize/bound remaining duration to **7–15 seconds**.
+
+### Verification (`v2.5.6`)
+- **Lua syntax & TweakDB audit:** Balanced-block/bracket check on `Base.lua` passed (`74,342` tokens, `13,204` lines); all 9 ENC Lua modules executed cleanly under TweakDB audit with `0` issues referencing any v2.5.6-modified symbols; `0` remaining `GLP.Deactivate*` / `DisableStat*` references on non-CyberwareMalf quickhacks or elemental application effects.
+- **Redscript isolated compilation (`scc.exe -W`, Patch 2.51 cache):** Compiled `BreakHold.reds`, `CyberwareDisableControl.reds`, and `ShockImmunityScanner.reds` (all UTF-8 without BOM) with **`ExitCode = 0`**, **0 errors**, **0 warnings**.
+- **Privacy check:** Diff verified free of file hashes, local directory paths, and personal identifiers.

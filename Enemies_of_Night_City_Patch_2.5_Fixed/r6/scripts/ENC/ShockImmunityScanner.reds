@@ -1,4 +1,4 @@
-// ShockImmunityScanner.reds — Expose static and dynamic Shock Immunity in the scanner menu
+// ShockImmunityScanner.reds — Deduplicate scanner abilities and expose Shock Immunity in the scanner menu
 
 @wrapMethod(NPCPuppet)
 public const func CompileScannerChunks() -> Bool {
@@ -7,25 +7,8 @@ public const func CompileScannerChunks() -> Bool {
     return result;
   };
 
-  let statsSystem: ref<StatsSystem> = GameInstance.GetStatsSystem(this.GetGame());
-  if !IsDefined(statsSystem) {
-    return result;
-  };
-
-  let targetID: StatsObjectID = Cast<StatsObjectID>(this.GetEntityID());
-  let elecImmunity: Float = statsSystem.GetStatValue(targetID, gamedataStatType.ElectrocuteImmunity);
-  let empImmunity: Float = statsSystem.GetStatValue(targetID, gamedataStatType.EMPImmunity);
-  if elecImmunity <= 0.0 && empImmunity <= 0.0 {
-    return result;
-  };
-
   let scannerBlackboard: wref<IBlackboard> = GameInstance.GetBlackboardSystem(this.GetGame()).Get(GetAllBlackboardDefs().UI_ScannerModules);
   if !IsDefined(scannerBlackboard) {
-    return result;
-  };
-
-  let shockAbility: wref<GameplayAbility_Record> = TweakDBInterface.GetGameplayAbilityRecord(t"Ability.HasElectrocuteImmunity");
-  if !IsDefined(shockAbility) {
     return result;
   };
 
@@ -37,9 +20,52 @@ public const func CompileScannerChunks() -> Bool {
     abilityChunk = new ScannerAbilities();
   };
 
-  if !ArrayContains(abilities, shockAbility) {
-    ArrayPush(abilities, shockAbility);
-    abilityChunk.Set(abilities);
+  let deduped: array<wref<GameplayAbility_Record>>;
+  let seenIDs: array<TweakDBID>;
+  let seenLocNames: array<CName>;
+  let i: Int32 = 0;
+  let count: Int32 = ArraySize(abilities);
+  while i < count {
+    let ability: wref<GameplayAbility_Record> = abilities[i];
+    if IsDefined(ability) {
+      let abID: TweakDBID = ability.GetID();
+      if !ArrayContains(seenIDs, abID) {
+        let locName: CName = ability.Loc_key_name();
+        let isDupLabel: Bool = false;
+        if IsNameValid(locName) && NotEquals(locName, n"LocKey#0") {
+          if ArrayContains(seenLocNames, locName) {
+            isDupLabel = true;
+          } else {
+            ArrayPush(seenLocNames, locName);
+          };
+        };
+        if !isDupLabel {
+          ArrayPush(seenIDs, abID);
+          ArrayPush(deduped, ability);
+        };
+      };
+    };
+    i += 1;
+  };
+
+  let changed: Bool = ArraySize(deduped) != ArraySize(abilities);
+
+  let statsSystem: ref<StatsSystem> = GameInstance.GetStatsSystem(this.GetGame());
+  if IsDefined(statsSystem) {
+    let targetID: StatsObjectID = Cast<StatsObjectID>(this.GetEntityID());
+    let elecImmunity: Float = statsSystem.GetStatValue(targetID, gamedataStatType.ElectrocuteImmunity);
+    let empImmunity: Float = statsSystem.GetStatValue(targetID, gamedataStatType.EMPImmunity);
+    if elecImmunity > 0.0 || empImmunity > 0.0 {
+      let shockAbility: wref<GameplayAbility_Record> = TweakDBInterface.GetGameplayAbilityRecord(t"Ability.HasElectrocuteImmunity");
+      if IsDefined(shockAbility) && !ArrayContains(seenIDs, shockAbility.GetID()) {
+        ArrayPush(deduped, shockAbility);
+        changed = true;
+      };
+    };
+  };
+
+  if changed {
+    abilityChunk.Set(deduped);
     scannerBlackboard.SetVariant(GetAllBlackboardDefs().UI_ScannerModules.ScannerAbilities, ToVariant(abilityChunk));
   };
 

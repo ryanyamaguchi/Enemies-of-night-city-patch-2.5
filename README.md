@@ -1,8 +1,21 @@
-# Enemies of Night City — Patch 2.51 (v2.5.5)
+# Enemies of Night City — Patch 2.51 (v2.5.6)
 
 Updated community patch for **Enemies of Night City** on Cyberpunk 2077 **Patch 2.51 (2.5.1)** (`3.0.88.65183`), resolving gameplay/TweakDB bugs, adding Redscript scanner integration for Shock Immunity, and ensuring full compatibility with **Cyber Engine Tweaks 1.39.2**, **RED4ext 1.32.0**, **Native Settings UI 1.97**, and **Redscript 0.5.32+ / 1.0.5**.
 
 See [`BUG_ANALYSIS_REPORT.md`](./BUG_ANALYSIS_REPORT.md) for the complete root-cause investigation of all 8 reported play-testing bugs (including editable fixes and WolvenKit remediation steps for binary `.archive` assets) and the dependency compatibility audit.
+
+## Patch 2.51 / v2.5.6 Changes
+
+- **Duplicated Scanner Attributes Fix (All Factions — `Modules/Base.lua`, `r6/scripts/ENC/ShockImmunityScanner.reds`):**
+  - Fixed `addToList` in `Modules/Base.lua` to compare `TweakDBID`/`CName` userdata values against Lua strings (via `sameFlatEntry`) and deduplicate existing entries in-place before writing, preventing duplicate flat entries on CET mod reloads.
+  - Converted custom single-ability group definitions (`Sandy*AbilityGrp`, `KerezAbilityGrp`, `Subdermal*AbilityGrp`, `ShockAbilityGrp`, `SmokeNadeAbilityGrp`, immunity/utility groups, and `BleedAbilityGrp` / `BleedAbilityPackage.effectors`) from `addToList` to idempotent `TweakDB:SetFlat(..., {...})`.
+  - Updated `ShockImmunityScanner.reds` (`NPCPuppet.CompileScannerChunks`) to deduplicate scanner ability records by both `TweakDBID` and `Loc_key_name` across archetype groups and character-level ability lists.
+- **Cyberware Disabling Restriction (Bosses & MaxTac Only, 7–15s Duration, 45s Cooldown — `Modules/Base.lua`, `r6/scripts/ENC/CyberwareDisableControl.reds`):**
+  - Stripped `GLP.DeactivateCyberware*`, `GLP.DeactivateDangerousCyberware*`, `GLP.DeactivateCyberdeck`, `GLP.DeactivateDangerousPerks`, and `DisableStat*` cyberware-disable modifiers from elemental weapon application effects (`BurnApplicationEffect`, `ShockApplicationEffect`, `PoisonApplicationEffect`, `BleedApplicationEffect`) and non-CyberwareMalfunction quickhacks (`BurnQuickhackEffect`, `OverloadQuickhackEffect`, `MeltQuickhackEffect`, `ContagionQuickhackEffect`).
+  - Removed `Ability.CanCyberwareMalfunctionQuickHack` from regular/elite netrunner ability groups (`T2Netrunner`, `T2NetrunnerIconOnly`, `T3Netrunner`, `T3FastNetrunner`), preserving it on `T3NetrunnerIconOnly` (used by Boss and MaxTac netrunners).
+  - Updated `CyberwareMalfQuickhackEffect` duration from `20s` to `12s` and preserved each effect's base package alongside the deactivate packages (`CyberwareMalfQuickhackEffect`, `OdaCyberwareDeactivateEffect`, `SasquatchCyberwareDeactivateEffect`).
+  - Updated `QuickhackCyberwareMalf` cooldown from `40s` to `45s`, gated `QuickhackCyberwareMalfAction` / `QuickhackCyberwareMalfCoverAction` behind `BossOrMaxTacOR` (`Condition.IsBossNPCRarity` / `Condition.IsMaxTacNPCRarity`), and attached `QuickhackCyberwareMalfActionCooldown` (`45s`) to `SmasherNewCyberwareMalfQuickhackAction`.
+  - Added `r6/scripts/ENC/CyberwareDisableControl.reds` to enforce at runtime on `PlayerPuppet.OnStatusEffectApplied` that cyberware-disabling status effects only apply from Boss or MaxTac sources (explicitly excluding `MaxTac_NotPrevention`-tagged elites), enforce a **45-second cooldown**, and bound duration to **7–15 seconds**.
 
 ## Patch 2.51 / v2.5.5 Changes
 

@@ -1,5 +1,39 @@
 if EnableMod then
 
+	local function sameFlatEntry(a, b)
+		if a == b then
+			return true
+		end
+		if type(a) == "userdata" and type(b) == "string" then
+			local ok, val = pcall(TweakDBID.new, b)
+			if ok and a == val then
+				return true
+			end
+			ok, val = pcall(CName.new, b)
+			if ok and a == val then
+				return true
+			end
+			ok, val = pcall(function() return a.value end)
+			if ok and val == b then
+				return true
+			end
+		elseif type(a) == "string" and type(b) == "userdata" then
+			local ok, val = pcall(TweakDBID.new, a)
+			if ok and val == b then
+				return true
+			end
+			ok, val = pcall(CName.new, a)
+			if ok and val == b then
+				return true
+			end
+			ok, val = pcall(function() return b.value end)
+			if ok and val == a then
+				return true
+			end
+		end
+		return false
+	end
+
 	function addToList(list, addition)
 		local templist = TweakDB:GetFlat(list)
 		if type(templist) ~= "table" then
@@ -11,13 +45,32 @@ if EnableMod then
 				return
 			end
 		end
+		local cleaned = {}
+		local removedDup = false
 		for _, v in ipairs(templist) do
-			if v == addition then
+			local dup = false
+			for _, existing in ipairs(cleaned) do
+				if sameFlatEntry(existing, v) then
+					dup = true
+					break
+				end
+			end
+			if dup then
+				removedDup = true
+			else
+				table.insert(cleaned, v)
+			end
+		end
+		for _, existing in ipairs(cleaned) do
+			if sameFlatEntry(existing, addition) then
+				if removedDup then
+					TweakDB:SetFlat(list, cleaned)
+				end
 				return
 			end
 		end
-		table.insert(templist, addition)
-		TweakDB:SetFlat(list, templist)
+		table.insert(cleaned, addition)
+		TweakDB:SetFlat(list, cleaned)
 	end
 
 	function createConstantStatModifier(recordName, modifierType, statType, value)
@@ -116,13 +169,13 @@ if EnableMod then
 	addToList("Ability.HasElectrocuteImmunity_inline0.stats", "Items.GroundingPlating_inline3")
 	TweakDB:SetFlat("Ability.HasElectrocuteImmunity.showInCodex", true)
 	TweakDB:CreateRecord("ElectrocuteImmuneAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("ElectrocuteImmuneAbilityGrp.abilities", "Ability.HasElectrocuteImmunity")
+	TweakDB:SetFlat("ElectrocuteImmuneAbilityGrp.abilities", {"Ability.HasElectrocuteImmunity"})
 
 	TweakDB:CreateRecord("BurnImmuneAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("BurnImmuneAbilityGrp.abilities", "Ability.HasBurningImmunity")
+	TweakDB:SetFlat("BurnImmuneAbilityGrp.abilities", {"Ability.HasBurningImmunity"})
 
 	TweakDB:CreateRecord("PoisonImmuneAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("PoisonImmuneAbilityGrp.abilities", "Ability.HasPoisonImmunity")
+	TweakDB:SetFlat("PoisonImmuneAbilityGrp.abilities", {"Ability.HasPoisonImmunity"})
 
 	TweakDB:CreateRecord("BleedImmuneAbility", "gamedataGameplayAbility_Record")
 	TweakDB:CreateRecord("BleedImmuneAbilityLogic", "gamedataGameplayLogicPackage_Record")
@@ -130,7 +183,7 @@ if EnableMod then
 	BleedList = {"NPCStatPreset.AllDOTImmunity_inline1"}
 	TweakDB:SetFlat("BleedImmuneAbilityLogic.stats", BleedList)
 	TweakDB:CreateRecord("BleedImmuneAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("BleedImmuneAbilityGrp.abilities", "BleedImmuneAbility")
+	TweakDB:SetFlat("BleedImmuneAbilityGrp.abilities", {"BleedImmuneAbility"})
 
 
 
@@ -141,7 +194,7 @@ if EnableMod then
 		createConstantStatModifier(abilitygrpname.."Stat", operator, stat, value)
 		TweakDB:SetFlat(abilitygrpname.."AbilityLogic"..".stats", {abilitygrpname.."Stat"})
 		TweakDB:CreateRecord(abilitygrpname.."AbilityGrp", "gamedataGameplayAbilityGroup_Record")
-		addToList(abilitygrpname.."AbilityGrp"..".abilities", abilitygrpname.."Ability")
+		TweakDB:SetFlat(abilitygrpname.."AbilityGrp"..".abilities", {abilitygrpname.."Ability"})
 	end
 
 	createAbilityGrp("BlindImmune", "Additive", "BaseStats.BlindImmunity", 1)
@@ -157,13 +210,13 @@ if EnableMod then
 	createAbilityGrp("KnockdownImmune", "Additive", "BaseStats.KnockdownImmunity", 1)
 
 	TweakDB:CreateRecord("MeleeResistanceAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("MeleeResistanceAbilityGrp.abilities", "Ability.HasMeleeHitReactionAndTakedownResistance")
+	TweakDB:SetFlat("MeleeResistanceAbilityGrp.abilities", {"Ability.HasMeleeHitReactionAndTakedownResistance"})
 
 	TweakDB:CreateRecord("ResetImmuneAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("ResetImmuneAbilityGrp.abilities", "Ability.HasSystemCollapseImmunity")
+	TweakDB:SetFlat("ResetImmuneAbilityGrp.abilities", {"Ability.HasSystemCollapseImmunity"})
 
 	TweakDB:CreateRecord("MemWipeImmuneAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("MemWipeImmuneAbilityGrp.abilities", "Ability.HasMemoryWipeImmunity")
+	TweakDB:SetFlat("MemWipeImmuneAbilityGrp.abilities", {"Ability.HasMemoryWipeImmunity"})
 
 
 	--Hit reactions
@@ -316,13 +369,13 @@ if EnableMod then
 
 	--Dmg effects
 	TweakDB:CreateRecord("ShockAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("ShockAbilityGrp.abilities", "Ability.CanCauseElectrocution")
+	TweakDB:SetFlat("ShockAbilityGrp.abilities", {"Ability.CanCauseElectrocution"})
 
 	TweakDB:CreateRecord("BurnAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("BurnAbilityGrp.abilities", "Ability.CanCauseBurn")
+	TweakDB:SetFlat("BurnAbilityGrp.abilities", {"Ability.CanCauseBurn"})
 
 	TweakDB:CreateRecord("PoisonAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("PoisonAbilityGrp.abilities", "Ability.CanCausePoison")
+	TweakDB:SetFlat("PoisonAbilityGrp.abilities", {"Ability.CanCausePoison"})
 
 
 
@@ -364,77 +417,77 @@ if EnableMod then
 
 	--Detection
 	TweakDB:CreateRecord("SeeCamoAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("SeeCamoAbilityGrp.abilities", "Ability.CanSeeThroughOpticalCamos")
+	TweakDB:SetFlat("SeeCamoAbilityGrp.abilities", {"Ability.CanSeeThroughOpticalCamos"})
 
 	TweakDB:CreateRecord("SmokeyAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("SmokeyAbilityGrp.abilities", "Ability.CanSeeThroughSmoke")
+	TweakDB:SetFlat("SmokeyAbilityGrp.abilities", {"Ability.CanSeeThroughSmoke"})
 
 	TweakDB:CreateRecord("XrayAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("XrayAbilityGrp.abilities", "Ability.CanSeeThroughWalls")
+	TweakDB:SetFlat("XrayAbilityGrp.abilities", {"Ability.CanSeeThroughWalls"})
 
 	TweakDB:CreateRecord("ThermoAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("ThermoAbilityGrp.abilities", "Ability.HasThermovision")
+	TweakDB:SetFlat("ThermoAbilityGrp.abilities", {"Ability.HasThermovision"})
 
 
 	--Passive
 	TweakDB:CreateRecord("ChameleonAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("ChameleonAbilityGrp.abilities", "Ability.CanUseStaticCamo")
+	TweakDB:SetFlat("ChameleonAbilityGrp.abilities", {"Ability.CanUseStaticCamo"})
 
 	TweakDB:CreateRecord("CamoAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("CamoAbilityGrp.abilities", "Ability.CanUseOpticalCamo")
+	TweakDB:SetFlat("CamoAbilityGrp.abilities", {"Ability.CanUseOpticalCamo"})
 
 	TweakDB:CreateRecord("ReloadAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("ReloadAbilityGrp.abilities", "Ability.HasAutoReloader")
+	TweakDB:SetFlat("ReloadAbilityGrp.abilities", {"Ability.HasAutoReloader"})
 
 	TweakDB:CreateRecord("BurnBuffAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("BurnBuffAbilityGrp.abilities", "Ability.HasBurningBuffs")
+	TweakDB:SetFlat("BurnBuffAbilityGrp.abilities", {"Ability.HasBurningBuffs"})
 
 	TweakDB:CreateRecord("PoisonHealAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("PoisonHealAbilityGrp.abilities", "Ability.HasPoisonHeal")
+	TweakDB:SetFlat("PoisonHealAbilityGrp.abilities", {"Ability.HasPoisonHeal"})
 
 
 	--Offensive
 	TweakDB:CreateRecord("BioNadeAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("BioNadeAbilityGrp.abilities", "Ability.CanUseBiohazardGrenades")
+	TweakDB:SetFlat("BioNadeAbilityGrp.abilities", {"Ability.CanUseBiohazardGrenades"})
 
 	TweakDB:CreateRecord("LaserNadeAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("LaserNadeAbilityGrp.abilities", "Ability.CanUseCuttingGrenades")
+	TweakDB:SetFlat("LaserNadeAbilityGrp.abilities", {"Ability.CanUseCuttingGrenades"})
 	TweakDB:SetFlat("Ability.CanUseCuttingGrenades.showInCodex", true)
 
 	TweakDB:CreateRecord("EMPAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("EMPAbilityGrp.abilities", "Ability.CanUseEMPGrenades")
+	TweakDB:SetFlat("EMPAbilityGrp.abilities", {"Ability.CanUseEMPGrenades"})
 
 	TweakDB:CreateRecord("FlashNadeAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("FlashNadeAbilityGrp.abilities", "Ability.CanUseFlashbangGrenades")
+	TweakDB:SetFlat("FlashNadeAbilityGrp.abilities", {"Ability.CanUseFlashbangGrenades"})
 
 	TweakDB:CreateRecord("FragNadeAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("FragNadeAbilityGrp.abilities", "Ability.CanUseFragGrenades")
+	TweakDB:SetFlat("FragNadeAbilityGrp.abilities", {"Ability.CanUseFragGrenades"})
 
 	TweakDB:CreateRecord("IncenNadeAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("IncenNadeAbilityGrp.abilities", "Ability.CanUseIncendiaryGrenades")
+	TweakDB:SetFlat("IncenNadeAbilityGrp.abilities", {"Ability.CanUseIncendiaryGrenades"})
 
 	TweakDB:CreateRecord("SmokeNadeAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("SmokeNadeAbilityGrp.abilities", "Ability.CanUseSmokeGrenades")
+	TweakDB:SetFlat("SmokeNadeAbilityGrp.abilities", {"Ability.CanUseSmokeGrenades"})
 
 
 
 	--Defensive
 	TweakDB:CreateRecord("BreakHoldAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("BreakHoldAbilityGrp.abilities", "Ability.CanGuardBreak")
+	TweakDB:SetFlat("BreakHoldAbilityGrp.abilities", {"Ability.CanGuardBreak"})
 
 	TweakDB:CreateRecord("ICEAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("ICEAbilityGrp.abilities", "Ability.HasICELevelBooster")
+	TweakDB:SetFlat("ICEAbilityGrp.abilities", {"Ability.HasICELevelBooster"})
 	addToList("Ability.HasICELevelBooster_inline1.stats", "ArchetypeData.NetrunnerT3_inline3")
 
 	TweakDB:CreateRecord("GlowTatAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("GlowTatAbilityGrp.abilities", "Ability.HasGlowingTattoos")
+	TweakDB:SetFlat("GlowTatAbilityGrp.abilities", {"Ability.HasGlowingTattoos"})
 	TweakDB:SetFlat("BaseStatusEffect.GlowingTattoos_inline2.value", 1)
 
 	TweakDB:CreateRecord("PainInhibitAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("PainInhibitAbilityGrp.abilities", "Ability.CanUsePainInhibitors")
+	TweakDB:SetFlat("PainInhibitAbilityGrp.abilities", {"Ability.CanUsePainInhibitors"})
 
 	TweakDB:CreateRecord("CortexAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("CortexAbilityGrp.abilities", "Ability.HasBoostedCortex")
+	TweakDB:SetFlat("CortexAbilityGrp.abilities", {"Ability.HasBoostedCortex"})
 
 	--add t4 archetype to boss rarity
 	addToList("NPCRarity.Boss.statModifiers", "Ability.IsTier4Archetype_inline2")
@@ -457,43 +510,43 @@ if EnableMod then
 
 
 	TweakDB:CreateRecord("GraphiteAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("GraphiteAbilityGrp.abilities", "Ability.HasGraphiteTissue")
+	TweakDB:SetFlat("GraphiteAbilityGrp.abilities", {"Ability.HasGraphiteTissue"})
 
 	TweakDB:CreateRecord("HeadImmuneAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("HeadImmuneAbilityGrp.abilities", "Ability.HasHeadshotImmunity")
+	TweakDB:SetFlat("HeadImmuneAbilityGrp.abilities", {"Ability.HasHeadshotImmunity"})
 
 	TweakDB:CreateRecord("MeleeTakedownAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("MeleeTakedownAbilityGrp.abilities", "Ability.HasMeleeHitReactionAndTakedownResistance")
+	TweakDB:SetFlat("MeleeTakedownAbilityGrp.abilities", {"Ability.HasMeleeHitReactionAndTakedownResistance"})
 
 	TweakDB:CreateRecord("ToxicBloodAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("ToxicBloodAbilityGrp.abilities", "Ability.HasToxicBlood")
+	TweakDB:SetFlat("ToxicBloodAbilityGrp.abilities", {"Ability.HasToxicBlood"})
 
 	TweakDB:CreateRecord("SubdermalLightAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("SubdermalLightAbilityGrp.abilities", "Ability.HasSubdermalArmorLow")
+	TweakDB:SetFlat("SubdermalLightAbilityGrp.abilities", {"Ability.HasSubdermalArmorLow"})
 
 	TweakDB:CreateRecord("SubdermalLightMechAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("SubdermalLightMechAbilityGrp.abilities", "Ability.HasSubdermalArmorLow_Mechanical")
+	TweakDB:SetFlat("SubdermalLightMechAbilityGrp.abilities", {"Ability.HasSubdermalArmorLow_Mechanical"})
 	--TweakDB:SetFlat("Ability.HasSubdermalArmorLow_Mechanical.showInCodex", true)
 
 	TweakDB:CreateRecord("SubdermalNormalAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("SubdermalNormalAbilityGrp.abilities", "Ability.HasSubdermalArmor")
+	TweakDB:SetFlat("SubdermalNormalAbilityGrp.abilities", {"Ability.HasSubdermalArmor"})
 
 	TweakDB:CreateRecord("SubdermalMedAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("SubdermalMedAbilityGrp.abilities", "Ability.HasSubdermalArmorMedium")
+	TweakDB:SetFlat("SubdermalMedAbilityGrp.abilities", {"Ability.HasSubdermalArmorMedium"})
 
 	TweakDB:CreateRecord("SubdermalMedMechAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("SubdermalMedMechAbilityGrp.abilities", "Ability.HasSubdermalArmorMedium_Mechanical")
+	TweakDB:SetFlat("SubdermalMedMechAbilityGrp.abilities", {"Ability.HasSubdermalArmorMedium_Mechanical"})
 	--TweakDB:SetFlat("Ability.HasSubdermalArmorMedium_Mechanical.showInCodex", true)
 
 	TweakDB:CreateRecord("SubdermalHighAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("SubdermalHighAbilityGrp.abilities", "Ability.HasSubdermalArmorHigh")
+	TweakDB:SetFlat("SubdermalHighAbilityGrp.abilities", {"Ability.HasSubdermalArmorHigh"})
 
 	TweakDB:CreateRecord("SubdermalHighMechAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("SubdermalHighMechAbilityGrp.abilities", "Ability.HasSubdermalArmorHigh_Mechanical")
+	TweakDB:SetFlat("SubdermalHighMechAbilityGrp.abilities", {"Ability.HasSubdermalArmorHigh_Mechanical"})
 	--TweakDB:SetFlat("Ability.HasSubdermalArmorHigh_Mechanical.showInCodex", true)
 
 	TweakDB:CreateRecord("HealthMonitorBombAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("HealthMonitorBombAbilityGrp.abilities", "Ability.HasHealthMonitorBomb")
+	TweakDB:SetFlat("HealthMonitorBombAbilityGrp.abilities", {"Ability.HasHealthMonitorBomb"})
 
 	--disable weakspot codex
 	TweakDB:SetFlat("Ability.HasWeakspot.showInCodex", false)
@@ -509,21 +562,21 @@ if EnableMod then
 
 	--Buffs
 	TweakDB:CreateRecord("StimAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("StimAbilityGrp.abilities", "Ability.CanUseCombatStims")
+	TweakDB:SetFlat("StimAbilityGrp.abilities", {"Ability.CanUseCombatStims"})
 
 	TweakDB:CreateRecord("KersAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("KersAbilityGrp.abilities", "Ability.HasKers")
+	TweakDB:SetFlat("KersAbilityGrp.abilities", {"Ability.HasKers"})
 
 	TweakDB:CreateRecord("HeartAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("HeartAbilityGrp.abilities", "Ability.HasSecondHeart")
+	TweakDB:SetFlat("HeartAbilityGrp.abilities", {"Ability.HasSecondHeart"})
 
 	TweakDB:CreateRecord("ResurrectAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("ResurrectAbilityGrp.abilities", "Ability.CanResurrectAllies")
+	TweakDB:SetFlat("ResurrectAbilityGrp.abilities", {"Ability.CanResurrectAllies"})
 
 
 	--Movement
 	TweakDB:CreateRecord("RetreatAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("RetreatAbilityGrp.abilities", "Ability.CanRetreat")
+	TweakDB:SetFlat("RetreatAbilityGrp.abilities", {"Ability.CanRetreat"})
 
 	TweakDB:CloneRecord("TacticalAbilityCond", "Condition.AbilityIsAggressive")
 	TweakDB:SetFlat("TacticalAbilityCond.abilities", {"Ability.PrefersCovers"})
@@ -531,17 +584,17 @@ if EnableMod then
 	TweakDB:SetFlat("NotTacticalAbilityCond.invert", true)
 
 	TweakDB:CreateRecord("TacticalAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("TacticalAbilityGrp.abilities", "Ability.PrefersCovers")
+	TweakDB:SetFlat("TacticalAbilityGrp.abilities", {"Ability.PrefersCovers"})
 
 	TweakDB:CreateRecord("HarassAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("HarassAbilityGrp.abilities", "Ability.CanSprintHarass")
+	TweakDB:SetFlat("HarassAbilityGrp.abilities", {"Ability.CanSprintHarass"})
 
 	TweakDB:CreateRecord("DashShootAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("DashShootAbilityGrp.abilities", "Ability.SandevistanDashShoot")
+	TweakDB:SetFlat("DashShootAbilityGrp.abilities", {"Ability.SandevistanDashShoot"})
 
 
 	TweakDB:CreateRecord("SniffAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("SniffAbilityGrp.abilities", "Ability.CanCommsCallInQuickHack")
+	TweakDB:SetFlat("SniffAbilityGrp.abilities", {"Ability.CanCommsCallInQuickHack"})
 	--Ability.CanCommsCallInQuickHack
 
 
@@ -697,19 +750,19 @@ if EnableMod then
 	TweakDB:SetFlat("T3FastTechieAbilityGrp.abilities", T3FastTechie)
 
 	TweakDB:CreateRecord("T2NetrunnerAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	T2Netrunner = {"Ability.CanQuickhack", "Ability.CanOverheatQuickHack", "Ability.CanWeaponMalfunctionQuickHack", "Ability.CanDeathQuickHack", "Ability.CanGrenadeQuickHack", "Ability.CanLocomotionMalfunctionQuickHack", "Ability.CanCyberwareMalfunctionQuickHack", "Ability.CanBlindQuickHack", "Ability.CanOverloadQuickHack", "Ability.CanPingQuickHack", "Ability.HasChargeJump", "Ability.CanUseCombatStims", "Ability.IsNetrunnerArchetype", "Ability.IsTier2Archetype", "Ability.CanUseCovers", "Ability.CanCatchUpDistance", "Ability.CanCatchUp", "Ability.CanUseGrenades", "Ability.PrefersCovers"}
+	T2Netrunner = {"Ability.CanQuickhack", "Ability.CanOverheatQuickHack", "Ability.CanWeaponMalfunctionQuickHack", "Ability.CanDeathQuickHack", "Ability.CanGrenadeQuickHack", "Ability.CanLocomotionMalfunctionQuickHack", "Ability.CanBlindQuickHack", "Ability.CanOverloadQuickHack", "Ability.CanPingQuickHack", "Ability.HasChargeJump", "Ability.CanUseCombatStims", "Ability.IsNetrunnerArchetype", "Ability.IsTier2Archetype", "Ability.CanUseCovers", "Ability.CanCatchUpDistance", "Ability.CanCatchUp", "Ability.CanUseGrenades", "Ability.PrefersCovers"}
 	TweakDB:SetFlat("T2NetrunnerAbilityGrp.abilities", T2Netrunner)
 
 	TweakDB:CreateRecord("T2NetrunnerIconOnlyAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	T2NetrunnerIconOnly = {"Ability.CanQuickhack", "Ability.CanOverheatQuickHack", "Ability.CanWeaponMalfunctionQuickHack", "Ability.CanLocomotionMalfunctionQuickHack", "Ability.CanCyberwareMalfunctionQuickHack", "Ability.CanBlindQuickHack", "Ability.CanOverloadQuickHack", "Ability.CanPingQuickHack", "Ability.HasChargeJump", "Ability.CanUseCombatStims", "Ability.IsNetrunnerArchetype", "Ability.IsTier2Archetype", "Ability.CanUseCovers", "Ability.CanCatchUpDistance", "Ability.CanCatchUp", "Ability.CanUseGrenades", "Ability.PrefersCovers"}
+	T2NetrunnerIconOnly = {"Ability.CanQuickhack", "Ability.CanOverheatQuickHack", "Ability.CanWeaponMalfunctionQuickHack", "Ability.CanLocomotionMalfunctionQuickHack", "Ability.CanBlindQuickHack", "Ability.CanOverloadQuickHack", "Ability.CanPingQuickHack", "Ability.HasChargeJump", "Ability.CanUseCombatStims", "Ability.IsNetrunnerArchetype", "Ability.IsTier2Archetype", "Ability.CanUseCovers", "Ability.CanCatchUpDistance", "Ability.CanCatchUp", "Ability.CanUseGrenades", "Ability.PrefersCovers"}
 	TweakDB:SetFlat("T2NetrunnerIconOnlyAbilityGrp.abilities", T2NetrunnerIconOnly)
 
 	TweakDB:CreateRecord("T3NetrunnerAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	T3Netrunner = {"Ability.CanQuickhack", "Ability.CanOverheatQuickHack", "Ability.CanWeaponMalfunctionQuickHack", "Ability.CanDeathQuickHack", "Ability.CanGrenadeQuickHack", "Ability.CanLocomotionMalfunctionQuickHack", "Ability.CanCyberwareMalfunctionQuickHack", "Ability.CanBlindQuickHack", "Ability.CanOverloadQuickHack", "Ability.CanPingQuickHack", "Ability.HasChargeJump", "Ability.CanUseCombatStims", "Ability.IsNetrunnerArchetype", "Ability.IsTier3Archetype", "Ability.CanUseCovers", "Ability.CanCatchUpDistance", "Ability.CanCatchUp", "Ability.CanUseGrenades", "Ability.PrefersCovers", "CounterImmuneAbility", "Ability.HasExtendedHitReactionImmunity"}
+	T3Netrunner = {"Ability.CanQuickhack", "Ability.CanOverheatQuickHack", "Ability.CanWeaponMalfunctionQuickHack", "Ability.CanDeathQuickHack", "Ability.CanGrenadeQuickHack", "Ability.CanLocomotionMalfunctionQuickHack", "Ability.CanBlindQuickHack", "Ability.CanOverloadQuickHack", "Ability.CanPingQuickHack", "Ability.HasChargeJump", "Ability.CanUseCombatStims", "Ability.IsNetrunnerArchetype", "Ability.IsTier3Archetype", "Ability.CanUseCovers", "Ability.CanCatchUpDistance", "Ability.CanCatchUp", "Ability.CanUseGrenades", "Ability.PrefersCovers", "CounterImmuneAbility", "Ability.HasExtendedHitReactionImmunity"}
 	TweakDB:SetFlat("T3NetrunnerAbilityGrp.abilities", T3Netrunner)
 
 	TweakDB:CreateRecord("T3FastNetrunnerAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	T3FastNetrunner = {"Ability.CanQuickhack", "Ability.CanOverheatQuickHack", "Ability.CanWeaponMalfunctionQuickHack", "Ability.CanDeathQuickHack", "Ability.CanGrenadeQuickHack", "Ability.CanLocomotionMalfunctionQuickHack", "Ability.CanCyberwareMalfunctionQuickHack", "Ability.CanBlindQuickHack", "Ability.CanOverloadQuickHack", "Ability.CanPingQuickHack", "Ability.HasChargeJump", "Ability.CanUseCombatStims", "Ability.IsNetrunnerArchetype", "Ability.IsTier3Archetype", "Ability.CanUseCovers", "Ability.CanCatchUpDistance", "Ability.CanCatchUp", "Ability.CanUseGrenades", "Ability.PrefersCovers", "CounterImmuneAbility", "Ability.HasExtendedHitReactionImmunity"}
+	T3FastNetrunner = {"Ability.CanQuickhack", "Ability.CanOverheatQuickHack", "Ability.CanWeaponMalfunctionQuickHack", "Ability.CanDeathQuickHack", "Ability.CanGrenadeQuickHack", "Ability.CanLocomotionMalfunctionQuickHack", "Ability.CanBlindQuickHack", "Ability.CanOverloadQuickHack", "Ability.CanPingQuickHack", "Ability.HasChargeJump", "Ability.CanUseCombatStims", "Ability.IsNetrunnerArchetype", "Ability.IsTier3Archetype", "Ability.CanUseCovers", "Ability.CanCatchUpDistance", "Ability.CanCatchUp", "Ability.CanUseGrenades", "Ability.PrefersCovers", "CounterImmuneAbility", "Ability.HasExtendedHitReactionImmunity"}
 	TweakDB:SetFlat("T3FastNetrunnerAbilityGrp.abilities", T3FastNetrunner)
 
 	TweakDB:CreateRecord("T3NetrunnerIconOnlyAbilityGrp", "gamedataGameplayAbilityGroup_Record")
@@ -719,22 +772,22 @@ if EnableMod then
 
 	--Sandevistan
 	TweakDB:CreateRecord("SandyAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("SandyAbilityGrp.abilities", "Ability.HasSandevistan")
+	TweakDB:SetFlat("SandyAbilityGrp.abilities", {"Ability.HasSandevistan"})
 	TweakDB:CreateRecord("Sandy1AbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("Sandy1AbilityGrp.abilities", "Ability.HasSandevistanTier1")
+	TweakDB:SetFlat("Sandy1AbilityGrp.abilities", {"Ability.HasSandevistanTier1"})
 	TweakDB:CreateRecord("Sandy2AbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("Sandy2AbilityGrp.abilities", "Ability.HasSandevistanTier2")
+	TweakDB:SetFlat("Sandy2AbilityGrp.abilities", {"Ability.HasSandevistanTier2"})
 	TweakDB:CreateRecord("Sandy3AbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("Sandy3AbilityGrp.abilities", "Ability.HasSandevistanTier3")
+	TweakDB:SetFlat("Sandy3AbilityGrp.abilities", {"Ability.HasSandevistanTier3"})
 
 	--Character.AllowTechWeaponDodgeEffector allows enemies to dodge tech weapons, for sandy3
 	addToList("Ability.HasSandevistanTier3_inline1.effectors", "Character.AllowTechWeaponDodgeEffector")
 
 	TweakDB:CreateRecord("KerezAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("KerezAbilityGrp.abilities", "Ability.HasKerenzikov")
+	TweakDB:SetFlat("KerezAbilityGrp.abilities", {"Ability.HasKerenzikov"})
 
 	TweakDB:CreateRecord("BerserkAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("BerserkAbilityGrp.abilities", "Ability.HasBerserk")
+	TweakDB:SetFlat("BerserkAbilityGrp.abilities", {"Ability.HasBerserk"})
 
 
 
@@ -1269,26 +1322,24 @@ if EnableMod then
 	end
 
 	createConstantStatModifier("ArmorDecrease200", "Additive", "BaseStats.Armor", -200)
-	createStatusEffect("BurnQuickhackEffect", "AIQuickHackStatusEffect.HackOverheatTier3", {"None"}, {"status_burning"}, 8, {"Debuff", "DoT", "NPCQuickhack"}, {"BaseStatusEffect.BurningSFX", "AIQuickHackStatusEffect.HackOverheatBase_inline5", "AIQuickHackStatusEffect.HackOverheatTier3_inline1"}, {"ArmorDecrease200", "GLP.DeactivateDangerousCyberware_inline9"})
+	createStatusEffect("BurnQuickhackEffect", "AIQuickHackStatusEffect.HackOverheatTier3", {"None"}, {"status_burning"}, 8, {"Debuff", "DoT", "NPCQuickhack"}, {"BaseStatusEffect.BurningSFX", "AIQuickHackStatusEffect.HackOverheatBase_inline5", "AIQuickHackStatusEffect.HackOverheatTier3_inline1"}, {"ArmorDecrease200"})
 	TweakDB:SetFlat("AIQuickHackStatusEffect.HackOverheatBase_inline8.value", 0.6)
 	TweakDB:SetFlat("AIQuickHackStatusEffect.HackOverheatBase_inline9.value", 0.6)
 
 	TweakDB:CloneRecord("OverloadContinuousAttackEffector", "AIQuickHackStatusEffect.HackOverheatTier3_inline1")
 	TweakDB:SetFlat("OverloadContinuousAttackEffector.attackRecord", "Attacks.ElectricDamageOverTime")
 
-	createStatusEffect("OverloadQuickhackEffect", "AIQuickHackStatusEffect.HackOverload", {"None"}, {"status_electrocuted"}, 8, TweakDB:GetFlat("AIQuickHackStatusEffect.HackOverload.gameplayTags"), {"BaseStatusEffect.BaseOverload_inline1", "BaseStatusEffect.BaseOverload_inline2", "BaseStatusEffect.BaseOverload_inline3", "OverloadContinuousAttackEffector"}, {"DisableStatRelic", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline31", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline32", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline33", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline34", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline35", "GLP.DeactivateCyberware_inline0"})
-	addToList("OverloadQuickhackEffect.packages", "GLP.DeactivateCyberdeck")
-	addToList("OverloadQuickhackEffect.packages", "GLP.DeactivateDangerousPerks")
+	createStatusEffect("OverloadQuickhackEffect", "AIQuickHackStatusEffect.HackOverload", {"None"}, {"status_electrocuted"}, 8, TweakDB:GetFlat("AIQuickHackStatusEffect.HackOverload.gameplayTags"), {"BaseStatusEffect.BaseOverload_inline1", "BaseStatusEffect.BaseOverload_inline2", "BaseStatusEffect.BaseOverload_inline3", "OverloadContinuousAttackEffector"}, {"AIQuickHackStatusEffect.HackWeaponMalfunction_inline31", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline32", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline33", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline34", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline35"})
 
 	TweakDB:CloneRecord("MeltContinuousAttackEffector", "AIQuickHackStatusEffect.HackOverheatTier3_inline1")
 	TweakDB:SetFlat("MeltContinuousAttackEffector.attackRecord", "Attacks.HighPhysicalDamageOverTime")
 
-	createStatusEffect("MeltQuickhackEffect", "BaseStatusEffect.BrainMeltLevel2", {"quickhack_synapse_burnout", "status_bleeding"}, {"hacking_glitch_heavy", "status_bleeding"}, 8, TweakDB:GetFlat("BaseStatusEffect.BrainMeltLevel2.gameplayTags"), {"BaseStatusEffect.BaseOverload_inline1", "BaseStatusEffect.BaseOverload_inline2", "BaseStatusEffect.BaseOverload_inline3", "MeltContinuousAttackEffector"}, {"DisableHPRegen", "DisableStatSelfHeal", "DisableStatSecondHeart", "GLP.DeactivateDangerousCyberware_inline0", "GLP.DeactivateDangerousCyberware_inline4", "GLP.DeactivateDangerousCyberware_inline5"})
+	createStatusEffect("MeltQuickhackEffect", "BaseStatusEffect.BrainMeltLevel2", {"quickhack_synapse_burnout", "status_bleeding"}, {"hacking_glitch_heavy", "status_bleeding"}, 8, TweakDB:GetFlat("BaseStatusEffect.BrainMeltLevel2.gameplayTags"), {"BaseStatusEffect.BaseOverload_inline1", "BaseStatusEffect.BaseOverload_inline2", "BaseStatusEffect.BaseOverload_inline3", "MeltContinuousAttackEffector"}, {"DisableHPRegen"})
 
 	TweakDB:CloneRecord("ContagionContinuousAttackEffector", "AIQuickHackStatusEffect.HackOverheatTier3_inline1")
 	TweakDB:SetFlat("ContagionContinuousAttackEffector.attackRecord", "Attacks.ChemicalDamageOverTime")
 
-	createStatusEffect("ContagionQuickhackEffect", "BaseStatusEffect.ContagionPoisonLvl4", {"quickhack_contagion"}, {"status_drugged_low", "hacks_contagion"}, 8, TweakDB:GetFlat("BaseStatusEffect.ContagionPoisonLvl4.gameplayTags"), {"BaseStatusEffect.PoisonedSFX", "ContagionContinuousAttackEffector"}, {"GLP.DeactivateDangerousCyberware_inline6", "GLP.DeactivateDangerousCyberware_inline7", "GLP.DeactivateCyberware_inline3", "GLP.DeactivateCyberware_inline4", "GLP.DeactivateCyberware_inline5"})
+	createStatusEffect("ContagionQuickhackEffect", "BaseStatusEffect.ContagionPoisonLvl4", {"quickhack_contagion"}, {"status_drugged_low", "hacks_contagion"}, 8, TweakDB:GetFlat("BaseStatusEffect.ContagionPoisonLvl4.gameplayTags"), {"BaseStatusEffect.PoisonedSFX", "ContagionContinuousAttackEffector"}, {})
 
 
 	createConstantStatModifier("DisableStatRicochet", "Multiplier", "BaseStats.HasPowerGrip", 0)
@@ -1300,8 +1351,8 @@ if EnableMod then
 	createConstantStatModifier("DisableStatRelic", "Multiplier", "BaseStats.CanUseNewMeleewareAttackSpyTree", 0)
 
 
-	createStatusEffect("CyberwareMalfQuickhackEffect", "AIQuickHackStatusEffect.HackCyberware", {"quickhack_cyberware_malfunction"}, {"hacks_cyberware_malfunction", "hacking_glitch_low"}, 20, TweakDB:GetFlat("AIQuickHackStatusEffect.HackCyberware.gameplayTags"), {}, {"DisableStatAirhover", "DisableStatSecondHeart", "DisableStatSelfHeal", "DisableStatRelic"})
-	TweakDB:SetFlat("CyberwareMalfQuickhackEffect.packages", {"GLP.DeactivateCyberware", "GLP.DeactivateDangerousCyberware", "GLP.DeactivateDangerousPerks", "GLP.DeactivateCyberdeck"})
+	createStatusEffect("CyberwareMalfQuickhackEffect", "AIQuickHackStatusEffect.HackCyberware", {"quickhack_cyberware_malfunction"}, {"hacks_cyberware_malfunction", "hacking_glitch_low"}, 12, TweakDB:GetFlat("AIQuickHackStatusEffect.HackCyberware.gameplayTags"), {}, {"DisableStatAirhover", "DisableStatSecondHeart", "DisableStatSelfHeal", "DisableStatRelic"})
+	TweakDB:SetFlat("CyberwareMalfQuickhackEffect.packages", {"CyberwareMalfQuickhackEffectpackage", "GLP.DeactivateCyberware", "GLP.DeactivateDangerousCyberware", "GLP.DeactivateDangerousPerks", "GLP.DeactivateCyberdeck"})
 
 	createStatusEffect("LocoMalfQuickhackEffect", "AIQuickHackStatusEffect.HackLocomotionTier3", {"quickhack_locomotion_malfunction"}, {"hacks_locomotion_malfunction", "hacking_glitch_low"}, 10, TweakDB:GetFlat("AIQuickHackStatusEffect.HackLocomotionTier3.gameplayTags"), {}, {"AIQuickHackStatusEffect.HackLocomotionTier3_inline1", "AIQuickHackStatusEffect.HackLocomotionTier3_inline2", "AIQuickHackStatusEffect.HackLocomotionTier3_inline3", "AIQuickHackStatusEffect.HackLocomotionTier3_inline4", "AIQuickHackStatusEffect.HackLocomotionTier3_inline5", "AIQuickHackStatusEffect.HackLocomotionTier3_inline6"})
 
@@ -1323,22 +1374,20 @@ if EnableMod then
 
 
 
-	--burn decreases armor and disables camo
-	createStatusEffect("BurnApplicationEffect", "AIQuickHackStatusEffect.HackOverheatTier3", {"None"}, {"status_burning"}, ApplicationEffectDuration, {"Debuff", "DoT", "NPCQuickhack"}, {"BaseStatusEffect.BurningSFX", "AIQuickHackStatusEffect.HackOverheatBase_inline5", "AIQuickHackStatusEffect.HackOverheatTier3_inline1"}, {"ArmorDecrease200", "GLP.DeactivateDangerousCyberware_inline9"})
+	--burn decreases armor
+	createStatusEffect("BurnApplicationEffect", "AIQuickHackStatusEffect.HackOverheatTier3", {"None"}, {"status_burning"}, ApplicationEffectDuration, {"Debuff", "DoT", "NPCQuickhack"}, {"BaseStatusEffect.BurningSFX", "AIQuickHackStatusEffect.HackOverheatBase_inline5", "AIQuickHackStatusEffect.HackOverheatTier3_inline1"}, {"ArmorDecrease200"})
 
-	--shock disables cyberdeck and some weap systems
-	createStatusEffect("ShockApplicationEffect", "AIQuickHackStatusEffect.HackOverload", {"None"}, {"status_electrocuted", "hacking_glitch_low"}, ApplicationEffectDuration, TweakDB:GetFlat("AIQuickHackStatusEffect.HackOverload.gameplayTags"), {"BaseStatusEffect.BaseOverload_inline1", "BaseStatusEffect.BaseOverload_inline2", "BaseStatusEffect.BaseOverload_inline3", "OverloadContinuousAttackEffector"}, {"DisableStatRelic", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline31", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline32", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline33", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline34", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline35", "GLP.DeactivateCyberware_inline0"})
-	addToList("ShockApplicationEffect.packages", "GLP.DeactivateCyberdeck")
-	addToList("ShockApplicationEffect.packages", "GLP.DeactivateDangerousPerks")
+	--shock disrupts weapons without disabling player cyberware/perks
+	createStatusEffect("ShockApplicationEffect", "AIQuickHackStatusEffect.HackOverload", {"None"}, {"status_electrocuted", "hacking_glitch_low"}, ApplicationEffectDuration, TweakDB:GetFlat("AIQuickHackStatusEffect.HackOverload.gameplayTags"), {"BaseStatusEffect.BaseOverload_inline1", "BaseStatusEffect.BaseOverload_inline2", "BaseStatusEffect.BaseOverload_inline3", "OverloadContinuousAttackEffector"}, {"AIQuickHackStatusEffect.HackWeaponMalfunction_inline31", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline32", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline33", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline34", "AIQuickHackStatusEffect.HackWeaponMalfunction_inline35"})
 
-	--poison disables berserk and legs
-	createStatusEffect("PoisonApplicationEffect", "BaseStatusEffect.ContagionPoisonLvl4", {"quickhack_contagion"}, {"status_drugged_low", "hacks_contagion"}, ApplicationEffectDuration, TweakDB:GetFlat("BaseStatusEffect.ContagionPoisonLvl4.gameplayTags"), {"BaseStatusEffect.PoisonedSFX", "ContagionContinuousAttackEffector"}, {"GLP.DeactivateDangerousCyberware_inline6", "GLP.DeactivateDangerousCyberware_inline7", "GLP.DeactivateCyberware_inline3", "GLP.DeactivateCyberware_inline4", "GLP.DeactivateCyberware_inline5"})
+	--poison deals DoT without disabling player cyberware
+	createStatusEffect("PoisonApplicationEffect", "BaseStatusEffect.ContagionPoisonLvl4", {"quickhack_contagion"}, {"status_drugged_low", "hacks_contagion"}, ApplicationEffectDuration, TweakDB:GetFlat("BaseStatusEffect.ContagionPoisonLvl4.gameplayTags"), {"BaseStatusEffect.PoisonedSFX", "ContagionContinuousAttackEffector"}, {})
 	TweakDB:SetFlat("PoisonApplicationEffect.maxStacks","RTDB.StatusEffect_inline0")
 
 
-	--bleed disables sandy, kerenzikov, regen and 2nd heart
+	--bleed disables HP regen without disabling player cyberware
 	createConstantStatModifier("DisableHPRegen", "Multiplier", "BaseStats.HealthInCombatRegenEnabled", 0)
-	createStatusEffect("BleedApplicationEffect", "BaseStatusEffect.BrainMeltLevel2", {"status_bleeding"}, {"hacking_glitch_low", "status_bleeding"}, ApplicationEffectDuration, TweakDB:GetFlat("BaseStatusEffect.BrainMeltLevel2.gameplayTags"), {"MeltContinuousAttackEffector"}, {"DisableHPRegen", "DisableStatSelfHeal", "DisableStatSecondHeart", "GLP.DeactivateDangerousCyberware_inline0", "GLP.DeactivateDangerousCyberware_inline4", "GLP.DeactivateDangerousCyberware_inline5"})
+	createStatusEffect("BleedApplicationEffect", "BaseStatusEffect.BrainMeltLevel2", {"status_bleeding"}, {"hacking_glitch_low", "status_bleeding"}, ApplicationEffectDuration, TweakDB:GetFlat("BaseStatusEffect.BrainMeltLevel2.gameplayTags"), {"MeltContinuousAttackEffector"}, {"DisableHPRegen"})
 
 
 
@@ -1353,8 +1402,6 @@ if EnableMod then
 		TweakDB:SetFlat(effectorname..".statusEffect", statuseffect)
 	end
 
-
-	TweakDB:SetFlat("CyberwareMalfQuickhackEffect.packages", {"GLP.DeactivateCyberware", "GLP.DeactivateDangerousCyberware", "GLP.DeactivateDangerousPerks", "GLP.DeactivateCyberdeck"})
 
 	createConstantStatModifier("BurnChance", "Additive", "BaseStats.EffectorChance", ApplicationEffectChance)
 	createChanceEffector("BurnChanceEffector", "Target", "BurnChance", "Prereqs.HitTriggeredPrereq", "BurnApplicationEffect")
@@ -1371,8 +1418,8 @@ if EnableMod then
 	TweakDB:CreateRecord("BleedAbilityPackage", "gamedataGameplayLogicPackage_Record")
 	TweakDB:SetFlat("BleedAbility.abilityPackage","BleedAbilityPackage")
 	TweakDB:CreateRecord("BleedAbilityGrp", "gamedataGameplayAbilityGroup_Record")
-	addToList("BleedAbilityGrp.abilities", "BleedAbility")
-	addToList("BleedAbilityPackage.effectors", "BleedChanceEffector")
+	TweakDB:SetFlat("BleedAbilityGrp.abilities", {"BleedAbility"})
+	TweakDB:SetFlat("BleedAbilityPackage.effectors", {"BleedChanceEffector"})
 
 
 
@@ -1422,10 +1469,11 @@ if EnableMod then
 	setCOND("QuickhackLocoMalfAction", {"Condition.NotTargetInVehicle", "NetrunnerActions.HackLocomotion_VeryHard_inline3", "Condition.AbilityCanLocomotionMalfunctionQuickHack"}, false)
 	setCOND("QuickhackLocoMalfCoverAction", {"Condition.NotTargetInVehicle", "NetrunnerActions.HackLocomotion_VeryHard_inline3", "Condition.AbilityCanLocomotionMalfunctionQuickHack"}, false)
 
-	createQuickhackAction("QuickhackCyberwareMalf", "CyberwareMalfQuickhackEffect", 5, "Interactions.CyberwareMalfunctionHack", 40, "HackCyberware")
+	createQuickhackAction("QuickhackCyberwareMalf", "CyberwareMalfQuickhackEffect", 5, "Interactions.CyberwareMalfunctionHack", 45, "HackCyberware")
 	TweakDB:SetFlat("NetrunnerActions.HackCyberware_VeryHard_inline3.OR", {"Condition.AbilityCanQuickhack", "Condition.AbilityHasSandevistan", "Condition.AbilityHasBerserk", "Condition.AbilityHasKerenzikov"})
-	setCOND("QuickhackCyberwareMalfAction", {"Condition.NotTargetInVehicle", "NetrunnerActions.HackCyberware_VeryHard_inline3", "Condition.AbilityCanCyberwareMalfunctionQuickHack"}, false)
-	setCOND("QuickhackCyberwareMalfCoverAction", {"Condition.NotTargetInVehicle", "NetrunnerActions.HackCyberware_VeryHard_inline3", "Condition.AbilityCanCyberwareMalfunctionQuickHack"}, false)
+	createCondition("BossOrMaxTac", {"Condition.IsBossNPCRarity", "Condition.IsMaxTacNPCRarity"}, true)
+	setCOND("QuickhackCyberwareMalfAction", {"Condition.NotTargetInVehicle", "NetrunnerActions.HackCyberware_VeryHard_inline3", "Condition.AbilityCanCyberwareMalfunctionQuickHack", "BossOrMaxTacOR"}, false)
+	setCOND("QuickhackCyberwareMalfCoverAction", {"Condition.NotTargetInVehicle", "NetrunnerActions.HackCyberware_VeryHard_inline3", "Condition.AbilityCanCyberwareMalfunctionQuickHack", "BossOrMaxTacOR"}, false)
 
 	createQuickhackAction("QuickhackWeaponMalf", "WeaponMalfQuickhackEffect", 5, "Interactions.WeaponMalfunctionHack", 40, "HackWeaponMalfunction")
 	setCOND("QuickhackWeaponMalfAction", {"Condition.NotTargetInVehicle", "Condition.TargetHasRangedWeapon", "Condition.AbilityCanWeaponMalfunctionQuickHack"}, false)
@@ -10416,7 +10464,7 @@ if EnableMod then
 
 
 	createStatusEffect("OdaCyberwareDeactivateEffect", "AIQuickHackStatusEffect.HackCyberware", {"quickhack_cyberware_malfunction"}, {"hacks_cyberware_malfunction", "hacking_glitch_low"}, 10, TweakDB:GetFlat("AIQuickHackStatusEffect.HackCyberware.gameplayTags"), {}, {"DisableStatAirhover", "DisableStatSecondHeart", "DisableStatSelfHeal", "DisableStatRelic"})
-	TweakDB:SetFlat("OdaCyberwareDeactivateEffect.packages", {"GLP.DeactivateCyberware", "GLP.DeactivateDangerousCyberware", "GLP.DeactivateDangerousPerks", "GLP.DeactivateCyberdeck"})
+	TweakDB:SetFlat("OdaCyberwareDeactivateEffect.packages", {"OdaCyberwareDeactivateEffectpackage", "GLP.DeactivateCyberware", "GLP.DeactivateDangerousCyberware", "GLP.DeactivateDangerousPerks", "GLP.DeactivateCyberdeck"})
 
 
 
@@ -10597,7 +10645,7 @@ if EnableMod then
 
 
 	createStatusEffect("SasquatchCyberwareDeactivateEffect", "AIQuickHackStatusEffect.HackCyberware", {"quickhack_cyberware_malfunction"}, {"hacks_cyberware_malfunction", "hacking_glitch_low"}, 15, TweakDB:GetFlat("AIQuickHackStatusEffect.HackCyberware.gameplayTags"), {}, {"DisableStatAirhover", "DisableStatSecondHeart", "DisableStatSelfHeal", "DisableStatRelic"})
-	TweakDB:SetFlat("SasquatchCyberwareDeactivateEffect.packages", {"GLP.DeactivateCyberware", "GLP.DeactivateDangerousCyberware", "GLP.DeactivateDangerousPerks", "GLP.DeactivateCyberdeck"})
+	TweakDB:SetFlat("SasquatchCyberwareDeactivateEffect.packages", {"SasquatchCyberwareDeactivateEffectpackage", "GLP.DeactivateCyberware", "GLP.DeactivateDangerousCyberware", "GLP.DeactivateDangerousPerks", "GLP.DeactivateCyberdeck"})
 
 
 
@@ -11126,6 +11174,7 @@ if EnableMod then
 	setCOND("SmasherNewLocoMalfQuickhackAction", {"Condition.CombatTarget", "HasBoostCortexCOND", "Condition.InStatesCombat", "NetrunnerTargetNotBeingHacked"}, false)
 
 	TweakDB:CloneRecord("SmasherNewCyberwareMalfQuickhackAction", "CyberwareMalfReflectQuickhackAction")
+	TweakDB:SetFlat("SmasherNewCyberwareMalfQuickhackAction.cooldowns", {"QuickhackCyberwareMalfActionCooldown"})
 	setCOND("SmasherNewCyberwareMalfQuickhackAction", {"Condition.CombatTarget", "HasBoostCortexCOND", "Condition.InStatesCombat", "NetrunnerTargetNotBeingHacked"}, false)
 
 	TweakDB:CloneRecord("SmasherSprintToTargetJumpEdgerunnerAction", "AdamSmasherBoss.SprintToTargetJumpSandevistan")
