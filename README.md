@@ -1,8 +1,18 @@
-# Enemies of Night City — Patch 2.51 (v2.5.4)
+# Enemies of Night City — Patch 2.51 (v2.5.5)
 
 Updated community patch for **Enemies of Night City** on Cyberpunk 2077 **Patch 2.51 (2.5.1)** (`3.0.88.65183`), resolving gameplay/TweakDB bugs, adding Redscript scanner integration for Shock Immunity, and ensuring full compatibility with **Cyber Engine Tweaks 1.39.2**, **RED4ext 1.32.0**, **Native Settings UI 1.97**, and **Redscript 0.5.32+ / 1.0.5**.
 
 See [`BUG_ANALYSIS_REPORT.md`](./BUG_ANALYSIS_REPORT.md) for the complete root-cause investigation of all 8 reported play-testing bugs (including editable fixes and WolvenKit remediation steps for binary `.archive` assets) and the dependency compatibility audit.
+
+## Patch 2.51 / v2.5.5 Changes
+
+- **NPC Archetype, Equipment & Resistance Group Fixes (PR `#2` by `@Damthe`):**
+  - **Militech heavy melee (`Modules\Base.lua`):** Set `MilitechT3HeavyMeleeArchetypeType.enumName` to `"HeavyMeleeT3"` instead of `"ArchetypeType.HeavyMeleeT3"`.
+  - **Zaria Hughes (`Modules\Base.lua`):** Resolved `PsychoZaria` archetype `type` from `Character.maelstrom_fast_fmelee3_mantis_wa_elite.archetypeData`'s `.type` (`FastMeleeT3`) instead of hardcoded `_inline7` (secondary equipment pool).
+  - **Sweet Dreams Scavenger (`Modules\EnemyVariety.lua`):** Resolved `Character.mq036_scavenger_regular_smg_wa.primaryEquipment` from `Character.maelstrom_fast_fmelee3_mantis_wa_elite.primaryEquipment` instead of hardcoded `_inline2` (stat modifier group).
+  - **Dogtown Scavengers & Militech grenadier (`Modules\Base.lua`):** Moved `"BleedImmuneAbilityGrp"` from `statModifierGroups` into `abilityGroups` on `ep1_scavenger_elite2_shotgun_igla_ma_inline0`, `ep1_scavenger_elite2_shotgun_tactician_ma_inline0`, `ep1_scavenger_elite3_sniper2_grad_ma_inline0`, and `militech_tech_grenadier2_omaha_ma_rare_inline0`.
+  - **Orbital Air robot guard (`Modules\EnemyVariety.lua`):** Fixed `OARobotMelee` archetype `type` from `"ArchetypeData.AndroidMeleeT2"` to `"ArchetypeType.AndroidMeleeT2"`.
+  - **Dogtown fight drone & miniboss (`Modules\EnemyVariety.lua`):** Appended `VDBResStatModifierGrp` / `VDBHackResStatModifierGrp` (`we_ep1_05_fight_drone`) and `ScavResStatModifierGrp` / `ScavHackResStatModifierGrp` (`we_ep1_17_miniboss`) to `.statModifierGroups` instead of `.statModifiers`.
 
 ## Patch 2.51 / v2.5.4 Changes
 

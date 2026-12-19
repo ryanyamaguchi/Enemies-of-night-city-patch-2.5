@@ -1,7 +1,7 @@
 # Enemies of Night City (Patch 2.5) — Bug Analysis & Compatibility Report
 
 **Target Repository:** `https://github.com/ryanyamaguchi/Enemies-of-night-city-patch-2.5`  
-**Mod Package:** `Enemies_of_Night_City_Patch_2.5_Fixed` (Patch 2.51 / v2.5.4)  
+**Mod Package:** `Enemies_of_Night_City_Patch_2.5_Fixed` (Patch 2.51 / v2.5.5)  
 **Target Dependencies Verified (ignoring `.ini` files):**
 - Cyberpunk 2077 Patch `2.51` (`3.0.88.65183`)
 - Cyber Engine Tweaks `1.39.2` (LuaJIT 2.1.0 / Lua 5.1)
@@ -277,3 +277,15 @@ All static checks were executed in an isolated temporary directory (and cleaned 
 3. **Fixes Applied (`Modules\Base.lua`):**
    - **Line 4361 (`MaxtHeavyRanged`) & Line 4558 (`NUSAHeavyRanged`):** Restored `"Sandy2AbilityGrp"` while retaining `T3HeavyRangedNoJumpAbilityGrp` (no `Ability.HasChargeJump`), omitting `BerserkAbilityGrp`, and keeping `MaxtHeavyAbilityList` (no `Ability.HasDodge`).
    - **Line 5539 (`HumanoidSandyVersusSandySelector`):** Removed `"Condition.NotStatusEffectTypeStun"`, `"Condition.NotStatusEffectDefeated"`, and `"Condition.NotWounded"` so Sandevistan counter-activation fires immediately when `Condition.AbilityHasSandevistan`, `Condition.TargetIsPlayer`, and `SandyVSandyOROR` pass.
+
+---
+
+## Patch 2.51 / v2.5.5 Merged PR `#2` Verification (`@Damthe`)
+
+Verified all 6 fixes in PR `#2` (`a8f68ff`, merged as `664908b`) against Patch 2.51 `tweakdb_ep1.bin`:
+1. **`Base.lua:3752` (`MilitechT3HeavyMeleeArchetypeType.enumName`):** Bare `CName` `"HeavyMeleeT3"` (matches vanilla `.enumName` values rather than `"ArchetypeType.*"`).
+2. **`Base.lua:4716` (`PsychoZaria` archetype `type`):** Reads `TweakDB:GetFlat(TweakDB:GetFlat("Character.maelstrom_fast_fmelee3_mantis_wa_elite.archetypeData")..".type")` (`FastMeleeT3`, type `c6268174`) instead of `_inline7` (secondary equipment pool, type `6dd48c01`).
+3. **`EnemyVariety.lua:603` (`Character.mq036_scavenger_regular_smg_wa.primaryEquipment`):** Reads `TweakDB:GetFlat("Character.maelstrom_fast_fmelee3_mantis_wa_elite.primaryEquipment")` (type `12044769`) instead of `_inline2` (`StatModifierGroup`, type `2e19bd05`).
+4. **`Base.lua:3375-3377, 3742` (3 Dogtown Scavengers + Militech grenadier):** Moved `"BleedImmuneAbilityGrp"` from `statModifierGroups` to `abilityGroups` on `ArchetypeData` records (`c39c5372`).
+5. **`EnemyVariety.lua:3040` (`OARobotMelee` `type`):** Changed `"ArchetypeData.AndroidMeleeT2"` (`c39c5372`) to `"ArchetypeType.AndroidMeleeT2"` (`c6268174`).
+6. **`EnemyVariety.lua:2805-2806, 2879-2880` (`we_ep1_05_fight_drone` & `we_ep1_17_miniboss`):** Moved `VDBResStatModifierGrp` / `VDBHackResStatModifierGrp` and `ScavResStatModifierGrp` / `ScavHackResStatModifierGrp` from `.statModifiers` to `.statModifierGroups` (`2e19bd05`).
