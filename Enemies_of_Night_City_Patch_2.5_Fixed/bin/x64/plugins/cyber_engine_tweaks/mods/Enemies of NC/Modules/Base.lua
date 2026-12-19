@@ -3372,9 +3372,9 @@ if EnableMod then
 	--dogtown scavs have better armor
 	setArchetypeData("Character.ep1_scavenger_butcher3_hmelee2_machete_mb_rare_inline6", {"BerserkAbilityGrp", "T3HeavyMeleeAbilityGrp", "BreakHoldAbilityGrp", "HitReactionTankyAbilityGrp", "SubdermalMedAbilityGrp", "BleedAbilityGrp", "BleedImmuneAbilityGrp"}, {}, {"ScavResStatModifierGrp", "ScavHackResStatModifierGrp"}, "Character.ep1_scavenger_butcher3_hmelee2_machete_mb_rare_inline7", false)
 
-	setArchetypeData("Character.ep1_scavenger_elite2_shotgun_igla_ma_inline0", {"SandyAbilityGrp", "T2FastShotAbilityGrp", "HitReactionLightAbilityGrp", "SubdermalNormalAbilityGrp", "BleedAbilityGrp"}, {}, {"ScavResStatModifierGrp", "ScavHackResStatModifierGrp", "BleedImmuneAbilityGrp"}, "Character.ep1_scavenger_elite2_shotgun_igla_ma_inline1", false)
-	setArchetypeData("Character.ep1_scavenger_elite2_shotgun_tactician_ma_inline0", {"SandyAbilityGrp", "T2FastShotAbilityGrp", "HitReactionLightAbilityGrp", "SubdermalNormalAbilityGrp", "BleedAbilityGrp"}, {}, {"ScavResStatModifierGrp", "ScavHackResStatModifierGrp", "BleedImmuneAbilityGrp"}, "Character.ep1_scavenger_elite2_shotgun_tactician_ma_inline1", false)
-	setArchetypeData("Character.ep1_scavenger_elite3_sniper2_grad_ma_inline0", {"T2SniperAbilityGrp", "HitReactionLightAbilityGrp", "SubdermalNormalAbilityGrp", "BleedAbilityGrp"}, {}, {"ScavResStatModifierGrp", "ScavHackResStatModifierGrp", "BleedImmuneAbilityGrp"}, "Character.ep1_scavenger_elite3_sniper2_grad_ma_inline1", false)
+	setArchetypeData("Character.ep1_scavenger_elite2_shotgun_igla_ma_inline0", {"SandyAbilityGrp", "T2FastShotAbilityGrp", "HitReactionLightAbilityGrp", "SubdermalNormalAbilityGrp", "BleedAbilityGrp", "BleedImmuneAbilityGrp"}, {}, {"ScavResStatModifierGrp", "ScavHackResStatModifierGrp"}, "Character.ep1_scavenger_elite2_shotgun_igla_ma_inline1", false)
+	setArchetypeData("Character.ep1_scavenger_elite2_shotgun_tactician_ma_inline0", {"SandyAbilityGrp", "T2FastShotAbilityGrp", "HitReactionLightAbilityGrp", "SubdermalNormalAbilityGrp", "BleedAbilityGrp", "BleedImmuneAbilityGrp"}, {}, {"ScavResStatModifierGrp", "ScavHackResStatModifierGrp"}, "Character.ep1_scavenger_elite2_shotgun_tactician_ma_inline1", false)
+	setArchetypeData("Character.ep1_scavenger_elite3_sniper2_grad_ma_inline0", {"T2SniperAbilityGrp", "HitReactionLightAbilityGrp", "SubdermalNormalAbilityGrp", "BleedAbilityGrp", "BleedImmuneAbilityGrp"}, {}, {"ScavResStatModifierGrp", "ScavHackResStatModifierGrp"}, "Character.ep1_scavenger_elite3_sniper2_grad_ma_inline1", false)
 
 	setArchetypeData("Character.ep1_scavenger_grunt1_melee1_fists_ma_inline0", {"T1MeleeAbilityGrp"}, {}, {"ScavResStatModifierGrp"}, "Character.ep1_scavenger_grunt1_melee1_fists_ma_inline1", false)
 	setArchetypeData("Character.ep1_scavenger_grunt1_melee1_fists_wa_inline0", {"T1MeleeAbilityGrp"}, {}, {"ScavResStatModifierGrp"}, "Character.ep1_scavenger_grunt1_melee1_fists_wa_inline1", false)
@@ -3739,7 +3739,7 @@ if EnableMod then
 	setArchetypeData("Character.militech_soldier3_shotgun3_crusher_mah_elite_inline0", {"Sandy2AbilityGrp", "T3FastShotAbilityGrp", "BreakHoldAbilityGrp", "HitReactionMediumAbilityGrp", "SubdermalMedAbilityGrp", "ThermoAbilityGrp", "TacticalAbilityGrp", "BleedImmuneAbilityGrp"}, {}, {"MiliResStatModifierGrp", "MiliHackResStatModifierGrp"}, "Character.militech_soldier3_shotgun3_crusher_mah_elite_inline1", false)
 
 	setArchetypeData("Character.militech_tech_franged2_omaha_ma_rare_inline0", {"Sandy2AbilityGrp", "KerezAbilityGrp", "T3FastRangedAbilityGrp", "BreakHoldAbilityGrp", "HitReactionMediumAbilityGrp", "SubdermalMedAbilityGrp", "ThermoAbilityGrp", "TacticalAbilityGrp", "BleedImmuneAbilityGrp", "SmokeNadeAbilityGrp", "HarassAbilityGrp"}, {"ShootingPatterns.SmasherHMGCoverShootingPackage"}, {"MiliResStatModifierGrp", "MiliHackResStatModifierGrp"}, "Character.militech_tech_franged2_omaha_ma_rare_inline1", false)
-	setArchetypeData("Character.militech_tech_grenadier2_omaha_ma_rare_inline0", {"Sandy2AbilityGrp", "T3FastTechieAbilityGrp", "HitReactionMediumAbilityGrp", "SubdermalMedAbilityGrp", "ReloadAbilityGrp"}, {"ShootingPatterns.SmasherHMGCoverShootingPackage"}, {"MiliResStatModifierGrp", "MiliHackResStatModifierGrp", "BleedImmuneAbilityGrp"}, "Character.militech_tech_grenadier2_omaha_ma_rare_inline1", false)
+	setArchetypeData("Character.militech_tech_grenadier2_omaha_ma_rare_inline0", {"Sandy2AbilityGrp", "T3FastTechieAbilityGrp", "HitReactionMediumAbilityGrp", "SubdermalMedAbilityGrp", "ReloadAbilityGrp", "BleedImmuneAbilityGrp"}, {"ShootingPatterns.SmasherHMGCoverShootingPackage"}, {"MiliResStatModifierGrp", "MiliHackResStatModifierGrp"}, "Character.militech_tech_grenadier2_omaha_ma_rare_inline1", false)
 
 	setArchetypeData("Character.prevention_militech_HMG_mb_inline0", {"SandyAbilityGrp", "BerserkAbilityGrp", "T3HeavyRangedAbilityGrp", "BreakHoldAbilityGrp", "HitReactionTankyAbilityGrp", "SubdermalHighAbilityGrp", "TacticalAbilityGrp", "BleedImmuneAbilityGrp"}, {}, {"MiliResStatModifierGrp", "MiliHackResStatModifierGrp"}, "Character.prevention_militech_HMG_mb_inline1", false)
 	setArchetypeData("Character.prevention_militech_rifle_ma_inline4", {"T2RangedAbilityGrp", "HitReactionNormalAbilityGrp", "SubdermalNormalAbilityGrp", "TacticalAbilityGrp"}, {}, {"MiliResStatModifierGrp"}, "Character.prevention_militech_rifle_ma_inline5", false)
@@ -3749,7 +3749,7 @@ if EnableMod then
 
 
 	TweakDB:CloneRecord("MilitechT3HeavyMeleeArchetypeType", "Character.militech_soldier3_shotgun3_crusher_mah_elite_inline1")
-	TweakDB:SetFlat("MilitechT3HeavyMeleeArchetypeType.enumName", "ArchetypeType.HeavyMeleeT3")
+	TweakDB:SetFlat("MilitechT3HeavyMeleeArchetypeType.enumName", "HeavyMeleeT3")
 	setArchetypeData("MilitechT3HeavyMelee", {"BerserkAbilityGrp", "T3HeavyMeleeAbilityGrp", "BreakHoldAbilityGrp", "HitReactionTankyAbilityGrp", "SubdermalHighAbilityGrp", "TacticalAbilityGrp", "BleedImmuneAbilityGrp"}, {}, {"MiliResStatModifierGrp", "MiliHackResStatModifierGrp"}, "MilitechT3HeavyMeleeArchetypeType", true)
 
 
@@ -4713,7 +4713,7 @@ if EnableMod then
 	TweakDB:SetFlat("Character.ma_cct_dtn_03_cyberpsycho_inline0.value", 1)
 
 	--zaria hughes
-	setArchetypeData("PsychoZaria", {"Sandy1AbilityGrp", "KerezAbilityGrp", "T3FastMeleeAbilityGrp", "BreakHoldAbilityGrp", "HitReactionMediumAbilityGrp", "SubdermalNormalAbilityGrp", "CortexAbilityGrp", "ICEAbilityGrp", "GraphiteAbilityGrp", "ThermoAbilityGrp", "ResetImmuneAbilityGrp", "BurnAbilityGrp", "TacticalAbilityGrp", "MeleeTakedownAbilityGrp"}, {}, {"MaelResStatModifierGrp"}, "Character.maelstrom_fast_fmelee3_mantis_wa_elite_inline7", true)
+	setArchetypeData("PsychoZaria", {"Sandy1AbilityGrp", "KerezAbilityGrp", "T3FastMeleeAbilityGrp", "BreakHoldAbilityGrp", "HitReactionMediumAbilityGrp", "SubdermalNormalAbilityGrp", "CortexAbilityGrp", "ICEAbilityGrp", "GraphiteAbilityGrp", "ThermoAbilityGrp", "ResetImmuneAbilityGrp", "BurnAbilityGrp", "TacticalAbilityGrp", "MeleeTakedownAbilityGrp"}, {}, {"MaelResStatModifierGrp"}, TweakDB:GetFlat(TweakDB:GetFlat("Character.maelstrom_fast_fmelee3_mantis_wa_elite.archetypeData")..".type"), true)
 	TweakDB:SetFlat("Character.ma_wat_nid_15_psycho.archetypeData", "PsychoZariaArchetypeData")
 	TweakDB:SetFlat("Character.ma_wat_nid_15_psycho_02.archetypeData", "PsychoZariaArchetypeData")
 	TweakDB:SetFlat("Character.ma_wat_nid_15_psycho_03.archetypeData", "PsychoZariaArchetypeData")

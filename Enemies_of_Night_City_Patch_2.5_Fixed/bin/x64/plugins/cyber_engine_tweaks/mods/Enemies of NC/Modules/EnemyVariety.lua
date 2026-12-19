@@ -600,7 +600,7 @@ if EnableMod then
 
     --sweet dreams
     cloneNPCDataMinimal("Character.scavenger_fast3_fmelee3_machete_wa_elite", "Character.mq036_scavenger_regular_smg_wa")
-    TweakDB:SetFlat("Character.mq036_scavenger_regular_smg_wa.primaryEquipment", "Character.maelstrom_fast_fmelee3_mantis_wa_elite_inline2")
+    TweakDB:SetFlat("Character.mq036_scavenger_regular_smg_wa.primaryEquipment", TweakDB:GetFlat("Character.maelstrom_fast_fmelee3_mantis_wa_elite.primaryEquipment"))
 
 
     cloneNPCDataMinimal("Character.scavenger_fast2_fmelee2rare_knife_ma_rare", "Character.q105_bds_scavenger_grunt1_melee1_pipewrench_ma")
@@ -2802,8 +2802,8 @@ if EnableMod then
 
     --Items.Preset_Masamune_Flashlight_Shadows Items.Preset_Masamune_Neon Items.Preset_Masamune_Pimp Items.Preset_Masamune_Trauma Items.Preset_Masamune_Arasaka_2077 Items.Preset_Masamune_Arasaka_2020
 
-    addToList("Character.we_ep1_05_fight_drone.statModifiers", "VDBResStatModifierGrp")
-    addToList("Character.we_ep1_05_fight_drone.statModifiers", "VDBHackResStatModifierGrp")
+    addToList("Character.we_ep1_05_fight_drone.statModifierGroups", "VDBResStatModifierGrp")
+    addToList("Character.we_ep1_05_fight_drone.statModifierGroups", "VDBHackResStatModifierGrp")
 
 
 
@@ -2876,8 +2876,8 @@ if EnableMod then
     TweakDB:SetFlat("Character.we_ep1_17_techie.fullDisplayName", LocKey(1803ull))
     TweakDB:SetFlat("Character.we_ep1_17_techie.skipDisplayArchetype", true)
 
-    addToList("Character.we_ep1_17_miniboss.statModifiers", "ScavResStatModifierGrp")
-    addToList("Character.we_ep1_17_miniboss.statModifiers", "ScavHackResStatModifierGrp")
+    addToList("Character.we_ep1_17_miniboss.statModifierGroups", "ScavResStatModifierGrp")
+    addToList("Character.we_ep1_17_miniboss.statModifierGroups", "ScavHackResStatModifierGrp")
     
     addToList("Character.we_ep1_17_techie.abilities", "Ability.CanGuardBreak")
 
@@ -3037,7 +3037,7 @@ if EnableMod then
     TweakDB:SetFlat("Character.q306_orbital_air_robot_guard_smg_ma.archetypeData", "Character.security_android_android2_ajax_ma_inline4")
     TweakDB:SetFlat("Character.q306_orbital_air_robot_guard_smg_ma.skipDisplayArchetype", true)
 
-	setArchetypeData("OARobotMelee", {"T2AndroidRangedAbilityGrp", "HitReactionMediumAbilityGrp", "SubdermalMedMechAbilityGrp"}, {}, {"CorpAndroidResStatModifierGrp", "CorpHackResStatModifierGrp"}, "ArchetypeData.AndroidMeleeT2", true)
+	setArchetypeData("OARobotMelee", {"T2AndroidRangedAbilityGrp", "HitReactionMediumAbilityGrp", "SubdermalMedMechAbilityGrp"}, {}, {"CorpAndroidResStatModifierGrp", "CorpHackResStatModifierGrp"}, "ArchetypeType.AndroidMeleeT2", true)
     TweakDB:SetFlat("Character.q306_orbital_air_robot_guard.archetypeData", "OARobotMeleeArchetypeData")
 
 
